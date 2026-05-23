@@ -15,6 +15,7 @@ No buffer-level live sync — on `:w`, mdbook's file watcher reloads the browser
 ```lua
 {
   'jeewangue/mdp.nvim',
+  build = 'cargo install --git https://github.com/jeewangue/mdp-rs --locked',
   cmd = { 'MdpOpen', 'MdpClose', 'MdpToggle', 'MdpStatus', 'MdpLog' },
   ft = { 'markdown', 'pandoc', 'markdown.pandoc' },
   keys = {
@@ -34,7 +35,7 @@ No buffer-level live sync — on `:w`, mdbook's file watcher reloads the browser
 ### vim-plug
 
 ```vim
-Plug 'jeewangue/mdp.nvim'
+Plug 'jeewangue/mdp.nvim', { 'do': 'cargo install --git https://github.com/jeewangue/mdp-rs --locked' }
 ```
 
 Then in your `init.lua`:
@@ -48,11 +49,22 @@ require('mdp').setup({ open_browser = true })
 ```lua
 use {
   'jeewangue/mdp.nvim',
+  run = 'cargo install --git https://github.com/jeewangue/mdp-rs --locked',
   config = function()
     require('mdp').setup({ open_browser = true })
   end,
 }
 ```
+
+The `build` / `do` / `run` hook compiles the `mdp` Rust binary from source
+and drops it in `~/.cargo/bin`. Make sure that's on your `$PATH` (asdf
+users may also need `asdf reshim rust`). If you'd rather install `mdp`
+yourself, skip the hook — the plugin offers an interactive `cargo
+install` prompt the first time it can't find `mdp` in `$PATH`.
+
+> **Pre-built binaries are not yet published.** Until `mdp-rs` ships
+> tagged releases, the `cargo install --git` path is the supported
+> bootstrap.
 
 ## Commands
 
