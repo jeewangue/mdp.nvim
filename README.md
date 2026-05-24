@@ -15,7 +15,7 @@ No buffer-level live sync — on `:w`, mdbook's file watcher reloads the browser
 ```lua
 {
   'jeewangue/mdp.nvim',
-  build = 'cargo install --git https://github.com/jeewangue/mdp-rs --locked',
+  build = 'bash scripts/install-mdp.sh',
   cmd = { 'MdpOpen', 'MdpClose', 'MdpToggle', 'MdpStatus', 'MdpLog' },
   ft = { 'markdown', 'pandoc', 'markdown.pandoc' },
   keys = {
@@ -35,7 +35,7 @@ No buffer-level live sync — on `:w`, mdbook's file watcher reloads the browser
 ### vim-plug
 
 ```vim
-Plug 'jeewangue/mdp.nvim', { 'do': 'cargo install --git https://github.com/jeewangue/mdp-rs --locked' }
+Plug 'jeewangue/mdp.nvim', { 'do': 'bash scripts/install-mdp.sh' }
 ```
 
 Then in your `init.lua`:
@@ -49,22 +49,23 @@ require('mdp').setup({ open_browser = true })
 ```lua
 use {
   'jeewangue/mdp.nvim',
-  run = 'cargo install --git https://github.com/jeewangue/mdp-rs --locked',
+  run = 'bash scripts/install-mdp.sh',
   config = function()
     require('mdp').setup({ open_browser = true })
   end,
 }
 ```
 
-The `build` / `do` / `run` hook compiles the `mdp` Rust binary from source
-and drops it in `~/.cargo/bin`. Make sure that's on your `$PATH` (asdf
-users may also need `asdf reshim rust`). If you'd rather install `mdp`
-yourself, skip the hook — the plugin offers an interactive `cargo
-install` prompt the first time it can't find `mdp` in `$PATH`.
+The `build` / `do` / `run` hook fetches a prebuilt `mdp` binary from
+[mdp-rs releases](https://github.com/jeewangue/mdp-rs/releases) (Linux
+x86_64 + macOS ARM), verifies the sha256 checksum, and installs to
+`~/.local/bin` or `~/.cargo/bin`. If the binary path fails (unsupported
+platform, network issues, checksum mismatch), it falls back to `cargo
+install --git https://github.com/jeewangue/mdp-rs --locked`.
 
-> **Pre-built binaries are not yet published.** Until `mdp-rs` ships
-> tagged releases, the `cargo install --git` path is the supported
-> bootstrap.
+Output from the hook lands in the plugin manager's build view (lazy.nvim's
+`:Lazy log`, vim-plug's `:PlugStatus`, packer's `:PackerSync`). The happy
+path produces one or two lines; the cargo fallback can take 5–10 minutes.
 
 ## Commands
 
@@ -101,7 +102,7 @@ Every stdout/stderr line from `mdp serve` is captured into a rolling log (max
 
 - Neovim 0.9+ (0.10+ for `vim.ui.open` — without it, `mdp.nvim` falls back to
   `xdg-open` when `open_browser = true`)
-- `mdp` binary in `$PATH` — install via `cargo install --git https://github.com/jeewangue/mdp-rs`
+- `mdp` binary in `$PATH` — the build hook handles this automatically
 - The mdbook preprocessors that `mdp install-deps` installs
 
 ## License
